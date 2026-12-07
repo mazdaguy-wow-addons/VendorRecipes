@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: Vendor Recipes
+## IconTexture: Interface\AddOns\VendorRecipes\media\icon
+## Notes: Lists the recipes a vendor sells (hold Shift over them), and alerts you with a popup and map pins when you get near a vendor selling a recipe you or your other characters on this ruleset don't know or own. Learns vendors missing from its database from merchant windows. /vr for options.
+## Version: @project-version@
+## Author: mazdaguy-dev
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/mazdaguy-wow-addons/VendorRecipes
+## X-Curse-Project-ID: 1859018
+## SavedVariables: VendorRecipesDB
+## OptionalDeps: Syndicator, TomTom
+
+libs\LibStub.lua
+libs\CallbackHandler-1.0.lua
+libs\HereBeDragons-2.0.lua
+libs\HereBeDragons-Pins-2.0.lua
+libs\LibDataBroker-1.1.lua
+libs\LibDBIcon-1.0.lua
+
+Compat.lua
+Data.lua
+Learn.lua
+VendorRecipes.lua
+Characters.lua
+Seasonal.lua
+Alerts.lua
+Options.lua
+MinimapButton.lua

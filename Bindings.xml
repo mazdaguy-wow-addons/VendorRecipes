@@ -1,0 +1,5 @@
+<Bindings>
+  <!-- Key Bindings -> AddOns -> Vendor Recipes. Clicks the hidden secure button that Alerts.lua keeps
+       ready with a /tm macro for the vendor under the mouse (or targeted); names are set there. -->
+  <Binding name="CLICK VendorRecipesMarkButton:LeftButton" header="VENDORRECIPES" category="ADDONS"/>
+</Bindings>

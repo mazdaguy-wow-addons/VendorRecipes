@@ -1,0 +1,10 @@
+# Vendor Recipes
+
+## 1.4.0
+
+First public release, for WoW Forever.
+
+- Limited-supply recipes (a vendor stocks one at a time) are tagged **[Limited]** and are never dropped for being sold out. Recipes dropped that way by earlier versions come back.
+- Specializations: recipes that need one show it, e.g. **[Tribal]** for Pattern: Devilsaur Gauntlets. Once a character has chosen a specialization, recipes for the others aren't alerted (new setting: *Show recipes for other specializations*, off by default). `/vr chars` shows each character's specialization.
+- Data: vendor listings from later expansions that Classic vendors never had are removed (e.g. Nergal doesn't sell Pattern: Devilsaur Leggings), and recipes Forever hasn't released yet (Ahn'Qiraj vendors) are left out until it does.
+- New icon for the minimap button and the AddOns list.
