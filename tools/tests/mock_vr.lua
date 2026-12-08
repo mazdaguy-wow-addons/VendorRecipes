@@ -209,7 +209,7 @@ local HBD = {
 }
 M.pins = { world = 0, mini = 0 }
 local Pins = {
-  AddWorldMapIconMap = function() M.pins.world = M.pins.world + 1 end,
+  AddWorldMapIconMap = function(_, _, frame) M.pins.world = M.pins.world + 1; M.lastWorldPin = frame end,
   AddMinimapIconMap = function() M.pins.mini = M.pins.mini + 1 end,
   RemoveWorldMapIcon = function() M.pins.world = M.pins.world - 1 end,
   RemoveMinimapIcon = function() M.pins.mini = M.pins.mini - 1 end,

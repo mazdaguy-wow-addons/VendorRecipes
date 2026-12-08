@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.4.1
+
+- Map pin tooltips now show the **[Limited]** and specialization tags too, like the popup and the Shift tooltip.
+
 ## 1.4.0
 
 First public release, for WoW Forever.

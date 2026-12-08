@@ -817,6 +817,15 @@ check(M.has(texts, "Tribal Gloves.*%[Tribal%]") and M.has(texts, "Dragonscale Ve
   "popup: no specialization chosen: both shown with their tag (" .. table.concat(texts, " / ") .. ")")
 check(M.has(texts, "Rare Cap.*%[Limited%]") and not M.has(texts, "Tribal Gloves.*%[Limited%]"), "popup: [Limited] tag on the limited recipe only")
 
+-- the map pin's tooltip shows the same tags
+local pinFrame = M.lastWorldPin
+check(pinFrame and pinFrame.npcID == 900301, "pin: the Spec Vendor's world map pin")
+M.tipLines = {}
+if pinFrame then pinFrame._scripts.OnEnter(pinFrame) end
+local ptip = table.concat(M.tipLines, "\n")
+check(ptip:find("Rare Cap |cffff9933%[Limited%]") and ptip:find("Tribal Gloves |cff66ccff%[Tribal%]"),
+  "pin tooltip: specialization and [Limited] tags (" .. ptip:gsub("\n", " / ") .. ")")
+
 -- chose Dragonscale: Tribal left out
 M.spells[10656] = true
 M.fire("LEARNED_SPELL_IN_TAB"); M.runTimers()

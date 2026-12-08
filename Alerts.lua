@@ -169,8 +169,8 @@ local function pinOnEnter(self)
   for _, r in ipairs(pin.missing) do
     local _, _, quality = GetItemInfo(r.itemID)
     local c = ITEM_QUALITY_COLORS[quality or 1]
-    GameTooltip:AddDoubleLine(("|T%d:0|t %s"):format(select(5, GetItemInfoInstant(r.itemID)) or RECIPE_ICON, recipeName(r.itemID)),
-      whoText(r), c.r, c.g, c.b, r.requirement and 1 or 0.7, r.requirement and 0.1 or 0.7, r.requirement and 0.1 or 0.7)
+    GameTooltip:AddDoubleLine(("|T%d:0|t %s%s"):format(select(5, GetItemInfoInstant(r.itemID)) or RECIPE_ICON, recipeName(r.itemID),
+      ns.recipeTags(r.itemID, self.npcID)), whoText(r), c.r, c.g, c.b, r.requirement and 1 or 0.7, r.requirement and 0.1 or 0.7, r.requirement and 0.1 or 0.7)
   end
   GameTooltip:Show()
 end
