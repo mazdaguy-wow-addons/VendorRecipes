@@ -71,10 +71,18 @@ function C.SkillLines()
   return lines
 end
 
----@return string? profession Localized profession a recipe item teaches, e.g. "Tailoring"
-function C.RecipeProfession(itemID)
+---@return integer? subClassID Recipe subclass of the profession a recipe item teaches. Forever files a few
+---  under the wrong one (plate Plans: Goregasher Grips as Leatherworking): ns.profession (Data.lua) corrects them.
+function C.RecipeSubclass(itemID)
   local _, _, _, _, _, classID, subClassID = C.GetItemInfoInstant(itemID)
   if classID ~= C.ITEM_CLASS_RECIPE or not subClassID then return nil end
+  return ns.profession and ns.profession[itemID] or subClassID
+end
+
+---@return string? profession Localized profession a recipe item teaches, e.g. "Tailoring"
+function C.RecipeProfession(itemID)
+  local subClassID = C.RecipeSubclass(itemID)
+  if not subClassID then return nil end
   return (C.GetItemSubClassInfo(C.ITEM_CLASS_RECIPE, subClassID))
 end
 

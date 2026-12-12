@@ -50,7 +50,7 @@ Open an [issue](https://github.com/mazdaguy-wow-addons/VendorRecipes/issues). In
 - Vendor and recipe data: [QuestieDB / Questie](https://github.com/Questie/Questie) (the Questie team allows reuse under the GPLv3).
 - Additional vendors and limited-supply stock: **Ackis Recipe List**, by Ackis and its maintainers (all rights reserved by its authors; used for its facts about which vendor sells which recipe, with thanks).
 - Limited-supply checks: [classicdb.ch](https://classicdb.ch) and [wow-professions.com](https://www.wow-professions.com).
-- Specialization requirements and which recipes are in the game: WoW Forever's own game tables, via [wago.tools](https://wago.tools).
+- Specialization requirements, which recipes are in the game, and the right profession of recipes Forever files under the wrong one: WoW Forever's own game tables, via [wago.tools](https://wago.tools).
 - Libraries: LibStub, CallbackHandler-1.0, HereBeDragons-2.0, LibDataBroker-1.1 and LibDBIcon-1.0, each under its own license.
 - Optional: [Syndicator](https://www.curseforge.com/wow/addons/syndicator) (your alts' bags, bank and mail), TomTom (waypoints).
 

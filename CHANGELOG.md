@@ -1,5 +1,10 @@
 # Vendor Recipes
 
+## 1.4.2
+
+- Fix: recipes that Forever files under the wrong profession are now alerted to the right one.
+- Fix: a few vendor map positions corrected.
+
 ## 1.4.1
 
 - Map pin tooltips now show the **[Limited]** and specialization tags too, like the popup and the Shift tooltip.

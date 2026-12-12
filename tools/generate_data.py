@@ -136,13 +136,15 @@ def load_ui_maps(addons):
 
 
 def load_game_data():
-    """tools/game_data.json (update_game_data.py): ({released recipe itemIDs} or None, {itemID: spec spellID})."""
+    """tools/game_data.json (update_game_data.py): ({released recipe itemIDs} or None, {itemID: spec spellID},
+    {itemID: recipe subclass of the profession it really teaches, where Forever's category is wrong})."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'game_data.json')
     if not os.path.exists(path):
-        return None, {}
+        return None, {}, {}
     import json
     data = json.load(open(path, encoding='utf8'))
-    return set(data['released']), {int(k): v for k, v in data['specialty'].items()}
+    return set(data['released']), {int(k): v for k, v in data['specialty'].items()}, \
+        {int(k): v for k, v in data.get('profession', {}).items()}
 
 
 def load_arl(addons):
@@ -176,7 +178,7 @@ def main(addons, out, arl_dir=None):
     ui_maps = load_ui_maps(addons)
     arl_dir = arl_dir or addons
     arl_vendors, arl_limited = load_arl(arl_dir)
-    released, specialty = load_game_data()
+    released, specialty, profession = load_game_data()
 
     def is_era_recipe(id):
         row = items.get(id)
@@ -242,6 +244,13 @@ def main(addons, out, arl_dir=None):
         for id in recipes:
             if id in specialty:
                 f.write('  [%d] = %d,\n' % (id, specialty[id]))
+        f.write('}\n\n')
+        # every mislabelled recipe, not only the vendors' here: Learn.lua adds vendors from merchant windows
+        f.write('-- [recipe itemID] = recipe subclass of the profession it really teaches (1 Leatherworking, 2 Tailoring,\n')
+        f.write('-- 3 Engineering, 4 Blacksmithing, ...), where Forever files the item under another one\n')
+        f.write('ns.profession = {\n')
+        for id in sorted(profession):
+            f.write('  [%d] = %d,\n' % (id, profession[id]))
         f.write('}\n')
     print('ARL modules: %d, %d vendors, %d recipes (%d limited, %d with a specialization), %d vendors without a location: %s' % (
         len(glob.glob(os.path.join(arl_dir, 'AckisRecipeList_*', 'Recipes.lua'))), len(vendors), len(recipes),

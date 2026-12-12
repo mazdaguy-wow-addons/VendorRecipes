@@ -862,3 +862,38 @@ check(needs(9503, "Fresh") and needs(9504, "Fresh"), "alts: an alt that hasn't c
 M.printed = {}
 SlashCmdList.VENDORRECIPES("chars")
 check(M.has(M.printed, "Tribe: .*specialized: Tribal"), "/vr chars shows specializations")
+
+---------------------------------------------------------------------------------------------------
+-- Mislabelled recipes (ns.profession): Forever files the plate Plans: Goregasher Grips under
+-- Leatherworking; they teach Blacksmithing, so a Leatherworker must not be alerted
+---------------------------------------------------------------------------------------------------
+M.items[9601] = { name = "Plans: Mislabelled Grips", sub = 1 }  -- category says Leatherworking
+M.items[9602] = { name = "Pattern: Honest Vest", sub = 1 }
+M.items[9601].loaded, M.items[9602].loaded = true, true
+ns.vendors[900400] = { 9601, 9602 }
+ns.locations[900400] = { name = "Mislabel Vendor", faction = "A", 1429, 60.0, 60.0 }
+ns.onVendorChanged(900400); M.runTimers() -- index its spawn, as Learn.lua does for a new vendor
+ns.profession[9601] = 4                                           -- really Blacksmithing
+check(C.RecipeProfession(9601) == "Blacksmithing" and C.RecipeProfession(9602) == "Leatherworking",
+  "profession: the correction wins over the item category")
+check(C.RecipeSubclass(9005) == nil, "profession: not a recipe: no subclass")
+check(not needs(9601, "Tribe") and needs(9602, "Tribe"), "alts: a Leatherworker alt doesn't need the mislabelled plans")
+VendorRecipesDB.characters["Testguy Smith@PvE"] = { name = "Testguy Smith", group = "PvE", faction = "Alliance",
+  professions = { Blacksmithing = 300 }, known = {}, bags = {}, bank = {} }
+SlashCmdList.VENDORRECIPES("alts"); SlashCmdList.VENDORRECIPES("alts") -- rebuild the pool
+check(needs(9601, "Smith") and not needs(9602, "Smith"), "alts: a Blacksmith alt needs them")
+VendorRecipesDB.characters["Testguy Smith@PvE"] = nil
+SlashCmdList.VENDORRECIPES("alts"); SlashCmdList.VENDORRECIPES("alts")
+M.printed = {}
+rideTo(60.0, 60.0)
+local alertLine
+for _, p in ipairs(M.printed) do if p:find("Mislabel Vendor", 1, true) then alertLine = p end end
+check(alertLine and alertLine:find("Honest Vest", 1, true) and not alertLine:find("Mislabelled Grips", 1, true),
+  "alert: a Leatherworker isn't alerted for the mislabelled plans (" .. tostring(alertLine) .. ")")
+M.hover, M.shift, M.tipLines = { id = 900400 }, true, {}
+GameTooltip._scripts.OnTooltipSetUnit(GameTooltip)
+stip = table.concat(M.tipLines, "\n")
+local vest, grips = stip:find("Honest Vest", 1, true), stip:find("Mislabelled Grips", 1, true)
+check(vest and grips and vest < grips, "tooltip: still listed, grouped with Blacksmithing (after Leatherworking)")
+check(ns.profession[275598] == 4 and ns.profession[275586] == 1,
+  "profession (real data): Goregasher Grips are Blacksmithing, Bileblister Claws Leatherworking")

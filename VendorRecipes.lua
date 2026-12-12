@@ -161,8 +161,7 @@ local function sortedRecipes(list)
   local sorted = {}
   for i, itemID in ipairs(list) do sorted[i] = itemID end
   table.sort(sorted, function(a, b)
-    local _, _, _, _, _, _, subA = GetItemInfoInstant(a)
-    local _, _, _, _, _, _, subB = GetItemInfoInstant(b)
+    local subA, subB = C.RecipeSubclass(a), C.RecipeSubclass(b) -- grouped by profession
     if subA ~= subB then return (subA or 0) < (subB or 0) end
     return a < b
   end)
