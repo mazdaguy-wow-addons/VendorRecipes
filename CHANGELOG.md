@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.4.3
+
+- Fix: recipe names and a vendor position updated to match Forever.
+
 ## 1.4.2
 
 - Fix: recipes that Forever files under the wrong profession are now alerted to the right one.
