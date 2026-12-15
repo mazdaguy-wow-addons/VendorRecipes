@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.4.4
+
+- Fix: Seersa Copperpinch's position in Thunder Bluff, and Molkar now shows for both factions (QuestieDB 1.1.15).
+
 ## 1.4.3
 
 - Fix: recipe names and a vendor position updated to match Forever.
