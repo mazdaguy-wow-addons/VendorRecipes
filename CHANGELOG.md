@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.4.5
+
+- Fix: Pexmit's position, and small position corrections for four other vendors (QuestieDB 1.1.16).
+
 ## 1.4.4
 
 - Fix: Seersa Copperpinch's position in Thunder Bluff, and Molkar now shows for both factions (QuestieDB 1.1.15).
