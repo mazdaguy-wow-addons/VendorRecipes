@@ -35,6 +35,8 @@ local DEFAULTS = {
   popupMoved = false,  -- true once the popup has been dragged; popupPoint then holds its position
   alts = true,         -- pool the recipes of every character on this ruleset (same faction)
   otherSpecs = false,  -- also alert recipes for a specialization the character didn't choose
+  skillRange = false,  -- leave out recipes far above the character's skill...
+  skillAhead = 15,     -- ...more than this many points above it
 }
 
 local db
@@ -100,7 +102,7 @@ local function missingRecipes(npcID)
     local profession = C.RecipeProfession(itemID)
     if profession and not Ch.Owner(itemID) then
       local mine, requirement = false, nil
-      if Ch.HasProfession(profession) and Ch.SpecFits(itemID) then
+      if Ch.HasProfession(profession) and Ch.SpecFits(itemID) and Ch.InSkillRange(itemID) then
         local status, req = ns.getRecipeStatus(itemID)
         if status == ns.STATUS_LOADING then
           pending = pending + 1
@@ -109,7 +111,7 @@ local function missingRecipes(npcID)
           mine, requirement = true, req
         end
       end
-      local alts = Ch.AltsNeeding(itemID)
+      local alts = Ch.AltsNeeding(itemID, true)
       if mine or #alts > 0 then
         missing[#missing + 1] = { itemID = itemID, profession = profession, requirement = requirement,
           mine = mine, alts = alts }
@@ -1132,7 +1134,7 @@ SlashCmdList.VENDORRECIPES = function(msg)
   else
     print(("alerts %s, radius %d yd, sound %s, chat %s, minimap %s, world map %s%s"):format(
       onOff(db.enabled), db.radius, onOff(db.sound), onOff(db.chat), onOff(db.minimap), onOff(db.worldmap),
-      TomTom and (", tomtom " .. onOff(db.tomtom)) or ""))
+      TomTom and (", tomtom " .. onOff(db.tomtom)) or "") .. (db.skillRange and (", recipes up to %d skill above yours"):format(db.skillAhead) or ""))
     print("/vr on|off, radius <yards>, time <seconds>, sound, chat, minimap, worldmap, tomtom (toggles)")
     print("/vr scan (re-check nearby now), zone (pin every vendor in this zone), clear (remove pins), move (preview/drag the alert), resetpos, config (settings panel)")
     print("/vr chars (characters sharing recipes), alts (toggle sharing), forget <name>, learned (vendors learned in game), resetlearned")
@@ -1271,8 +1273,8 @@ events:SetScript("OnEvent", function(self, event, ...)
       ns.forgetRecipeStatus("all")
       queueSweep()
       queueStateRefresh()
-    elseif ranked and ns.forgetRecipeStatus("blocked") > 0 then
-      queueStateRefresh()
+    elseif ranked and (ns.forgetRecipeStatus("blocked") > 0 or db.skillRange) then
+      queueStateRefresh() -- with the skill range on, a skill-up can bring recipes into range
     end
   elseif event == "UPDATE_FACTION" then
     if ns.forgetRecipeStatus("blocked") > 0 then queueStateRefresh() end

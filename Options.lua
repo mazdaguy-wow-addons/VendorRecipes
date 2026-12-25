@@ -32,12 +32,12 @@ function ns.registerSettings(db, defaults)
     CreateCheckbox(category, register(key, name, onChange), tooltip)
   end
 
-  local function slider(key, name, tooltip, min, max, step, format)
+  local function slider(key, name, tooltip, min, max, step, format, onChange)
     local options = Settings.CreateSliderOptions(min, max, step)
     if Label then
       options:SetLabelFormatter(Label.Right, function(value) return format:format(value) end)
     end
-    Settings.CreateSlider(category, register(key, name), options, tooltip)
+    Settings.CreateSlider(category, register(key, name, onChange), options, tooltip)
   end
 
   local function button(name, tooltip, onClick)
@@ -62,6 +62,12 @@ function ns.registerSettings(db, defaults)
   checkbox("otherSpecs", "Show recipes for other specializations",
     "Some recipes need a profession specialization, e.g. Pattern: Devilsaur Gauntlets needs Tribal Leatherworking. Once a character has chosen one (Dragonscale, say), recipes for the others (Tribal, Elemental) can never be learned by it, so they aren't alerted. Tick this to alert them anyway. Characters that haven't chosen yet always see them.\n\nThe popup and the Shift tooltip show each recipe's specialization, in red when it isn't yours.",
     function() ns.poolChanged() end)
+  checkbox("skillRange", "Hide recipes far above my skill",
+    "Only alert for recipes you can learn now, or soon: those needing at most the skill range below above your skill in that profession. With Tailoring 75 and a range of 15, recipes needing up to 90 are alerted, and the Tailoring 250 ones wait until you're closer. Each of your other characters goes by its own skill. Recipes come into range as you skill up.\n\nHolding Shift over a vendor and the merchant window still show every recipe.",
+    function() ns.poolChanged() end)
+  slider("skillAhead", "Skill range",
+    "How many skill points above your skill a recipe may need and still be alerted, when \"Hide recipes far above my skill\" is on. 0 alerts only recipes you can learn right now.",
+    0, 100, 5, "+%d", function() if db.skillRange then ns.poolChanged() end end)
 
   header("Popup")
   slider("popupSeconds", "Popup duration",

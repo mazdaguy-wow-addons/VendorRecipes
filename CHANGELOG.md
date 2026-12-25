@@ -1,5 +1,10 @@
 # Vendor Recipes
 
+## 1.6.0
+
+- New option: **Hide recipes far above my skill**, with a **Skill range** slider (Options → AddOns → Vendor Recipes, off by default). Only recipes needing at most that many points above your skill are alerted: with Tailoring 75 and a range of 15, recipes up to 90 show, and the Tailoring 250 ones wait. Each alt goes by its own skill, and recipes come into range as you skill up. The popup, chat alerts, map pins and vendor marks follow it; holding Shift over a vendor and the merchant window still show every recipe.
+- Data: each recipe's required skill, from Forever's game tables.
+
 ## 1.5.0
 
 - Clicking a vendor in an alert now sets Blizzard's map pin on it, with its arrow on screen, instead of opening the world map there. Opening the map from an addon left the map's own markers blocked in combat (an error blamed on Vendor Recipes).

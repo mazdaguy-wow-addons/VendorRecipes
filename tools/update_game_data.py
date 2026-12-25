@@ -12,6 +12,8 @@ Two things generate_data.py needs that QuestieDB and Ackis Recipe List don't hav
     returns) names another profession than the one whose recipe list they teach into
     (SkillLineAbility of the taught spell). Forever mislabels a few, e.g. the plate Plans: Goregasher
     Grips are filed as Leatherworking but teach Blacksmithing. Saved as the right recipe subclass.
+  * skill: the profession skill a recipe requires (ItemSparse.RequiredSkillRank), for the option
+    that leaves out recipes far above a character's skill.
 Run it after a Forever patch, then regenerate Data.lua.
 """
 import csv, io, json, os, urllib.request
@@ -68,8 +70,11 @@ def main():
             sub = SKILL_SUBCLASS[taught.pop()]
             if sub != int(items[i].get('SubclassID') or 0):
                 profession[str(i)] = sub
+    skill = {str(i): int(sparse[i].get('RequiredSkillRank') or 0) for i in released
+             if int(sparse[i].get('RequiredSkillRank') or 0) > 0}
     data = {
         'build': build,
+        'skill': skill,
         'released': released,
         'specialty': specialty,
         'profession': profession,

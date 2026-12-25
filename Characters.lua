@@ -107,6 +107,18 @@ function Ch.UpdateSpecs()
 end
 
 ---@param record table? A character (default: this one)
+---@return boolean inRange The recipe's skill is at most the "skill range" setting above the character's
+---  skill in its profession; or that setting is off, or the skill it needs isn't known
+function Ch.InSkillRange(itemID, record)
+  record = record or me
+  if not record or not (db and db.skillRange) then return true end
+  local needs = ns.skill and ns.skill[itemID]
+  local rank = record.professions[C.RecipeProfession(itemID)]
+  if not needs or not rank then return true end
+  return needs <= rank + (db.skillAhead or 15)
+end
+
+---@param record table? A character (default: this one)
 ---@return boolean fits The recipe needs no specialization, or one this character has or can still
 ---  choose; or the "other specializations" setting shows them all
 function Ch.SpecFits(itemID, record)
@@ -169,15 +181,17 @@ function Ch.Pool()
   return list
 end
 
+---@param inRange boolean? Only characters within the "skill range" setting of it (alerts)
 ---@return string[] names Other pooled characters with the recipe's profession who haven't learned it
 ---  (and haven't chosen a specialization that rules it out)
-function Ch.AltsNeeding(itemID)
+function Ch.AltsNeeding(itemID, inRange)
   local names = {}
   if not me or db.alts == false then return names end
   local prof = C.RecipeProfession(itemID)
   if not prof then return names end
   for _, record in ipairs(Ch.Pool()) do
-    if record ~= me and record.professions[prof] and not record.known[itemID] and Ch.SpecFits(itemID, record) then
+    if record ~= me and record.professions[prof] and not record.known[itemID] and Ch.SpecFits(itemID, record)
+      and (not inRange or Ch.InSkillRange(itemID, record)) then
       names[#names + 1] = shortName(record.name)
     end
   end

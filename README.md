@@ -9,6 +9,7 @@ When you come near a vendor selling a recipe for one of your professions that yo
 - **Hold Shift over a vendor** to see every recipe it sells, and which you already know.
 - **Your alts count too**: recipes your other characters on the same ruleset and faction could learn are included, and recipes any of them already carries (bags, bank, or mailbox with Syndicator) are skipped.
 - **Specializations**: recipes that need one are tagged, e.g. **[Tribal]** on Pattern: Devilsaur Gauntlets. Once a character has chosen a specialization, recipes for the others are left out (a setting shows them anyway). Characters that haven't chosen yet see them all.
+- **Skill range** (optional): leave out recipes far above your skill, e.g. with Tailoring 75 only alert for recipes needing up to 90 (the range is yours to set). Each alt goes by its own skill, and recipes come into range as you skill up.
 - **Limited supply**: recipes a vendor only stocks one at a time are tagged **[Limited]**. When one is sold out, it's still listed: come back later.
 - **Merchant window tinting**: recipes you already know turn green, and yellow when one of your alts still needs them.
 - **Learns as you play**: vendors and recipes missing from its database are picked up from merchant windows. A listed recipe that is never on sale (except limited-supply ones) stops being alerted after a few visits.
@@ -50,7 +51,7 @@ Open an [issue](https://github.com/mazdaguy-wow-addons/VendorRecipes/issues). In
 - Vendor and recipe data: [QuestieDB / Questie](https://github.com/Questie/Questie) (the Questie team allows reuse under the GPLv3).
 - Additional vendors and limited-supply stock: **Ackis Recipe List**, by Ackis and its maintainers (all rights reserved by its authors; used for its facts about which vendor sells which recipe, with thanks).
 - Limited-supply checks: [classicdb.ch](https://classicdb.ch) and [wow-professions.com](https://www.wow-professions.com).
-- Specialization requirements, which recipes are in the game, and the right profession of recipes Forever files under the wrong one: WoW Forever's own game tables, via [wago.tools](https://wago.tools).
+- Specialization and skill requirements, which recipes are in the game, and the right profession of recipes Forever files under the wrong one: WoW Forever's own game tables, via [wago.tools](https://wago.tools).
 - Libraries: LibStub, CallbackHandler-1.0, HereBeDragons-2.0, LibDataBroker-1.1 and LibDBIcon-1.0, each under its own license.
 - Optional: [Syndicator](https://www.curseforge.com/wow/addons/syndicator) (your alts' bags, bank and mail), TomTom (waypoints).
 

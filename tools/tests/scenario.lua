@@ -898,6 +898,51 @@ check(vest and grips and vest < grips, "tooltip: still listed, grouped with Blac
 check(ns.profession[275598] == 4 and ns.profession[275586] == 1,
   "profession (real data): Goregasher Grips are Blacksmithing, Bileblister Claws Leatherworking")
 
+-- Skill range: recipes far above the character's skill are left out of alerts (option, off by default)
+M.items[9801] = { name = "Pattern: Range Low", sub = 1 }    -- needs 100
+M.items[9802] = { name = "Pattern: Range Edge", sub = 1 }   -- needs 135: 120 + 15
+M.items[9803] = { name = "Pattern: Range Over", sub = 1 }   -- needs 136
+M.items[9804] = { name = "Pattern: Range Unknown", sub = 1 } -- no skill data: always shown
+M.items[9805] = { name = "Pattern: Range Far", sub = 1 }    -- needs 250
+for id = 9801, 9805 do M.items[id].loaded = true end
+ns.skill = ns.skill or {}
+ns.skill[9801], ns.skill[9802], ns.skill[9803], ns.skill[9805] = 100, 135, 136, 250
+ns.vendors[900600] = { 9801, 9802, 9803, 9804, 9805 }
+ns.locations[900600] = { name = "Range Vendor", faction = "A", 1429, 80.0, 80.0 }
+ns.onVendorChanged(900600); M.runTimers()
+check(ns.skill[2406] ~= nil, "skill range (real data): recipes' required skill is in the generated data")
+local oldRank = M.skills[2].rank
+M.skills[2].rank = 120; M.fire("SKILL_LINES_CHANGED"); M.runTimers() -- Leatherworking 120
+VendorRecipesDB.alts = false; ns.poolChanged()
+local function shown() local t = rideTo(80.0, 80.0); local s = {}
+  for _, n in ipairs({ "Low", "Edge", "Over", "Unknown", "Far" }) do s[n] = M.has(t, "Range " .. n) end; return s end
+local s = shown()
+check(s.Low and s.Edge and s.Over and s.Unknown and s.Far, "skill range: off by default, every recipe alerted")
+VendorRecipesDB.skillRange = true; ns.poolChanged()
+s = shown()
+check(s.Low and s.Edge and not s.Over and s.Unknown and not s.Far,
+  "skill range: Leatherworking 120 and +15 alerts up to 135, and recipes without skill data")
+VendorRecipesDB.skillAhead = 0; ns.poolChanged()
+s = shown()
+check(s.Low and not s.Edge and s.Unknown, "skill range: +0 alerts only what you can learn now")
+M.skills[2].rank = 140; M.fire("SKILL_LINES_CHANGED"); M.runTimers()
+s = shown()
+check(s.Edge and s.Over and not s.Far, "skill range: a skill-up to 140 brings recipes up to 140 in")
+VendorRecipesDB.alts = true; ns.poolChanged()
+VendorRecipesDB.skillAhead = 15
+local function altsFor(itemID, inRange) return table.concat(Ch.AltsNeeding(itemID, inRange), ",") end
+check(altsFor(9805, true):find("Tribe") and not altsFor(9805, true):find("Fresh"),
+  "skill range: each alt goes by its own skill (Tribe 300 gets the 250 recipe, Fresh 50 doesn't): " .. altsFor(9805, true))
+check(altsFor(9805):find("Fresh"), "skill range: the merchant window's alt list still names every alt")
+M.printed = {}
+shown()
+local rangeLine
+for _, p in ipairs(M.printed) do if p:find("Range Vendor", 1, true) then rangeLine = p end end
+check(rangeLine and rangeLine:find("Range Far", 1, true) ~= nil,
+  "skill range: an alt in range still brings the recipe to the alert (" .. tostring(rangeLine) .. ")")
+VendorRecipesDB.skillRange, VendorRecipesDB.skillAhead = false, 15
+M.skills[2].rank = oldRank; M.fire("SKILL_LINES_CHANGED"); M.runTimers(); ns.poolChanged()
+
 -- Clicking a vendor line sets Blizzard's map pin; it never drives the world map (that left the map's own
 -- markers blocked in combat, blamed on Vendor Recipes)
 local mapCalls, waypoint, tracked = 0, nil, nil
