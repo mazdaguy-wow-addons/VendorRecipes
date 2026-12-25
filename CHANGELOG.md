@@ -1,5 +1,10 @@
 # Vendor Recipes
 
+## 1.5.0
+
+- Clicking a vendor in an alert now sets Blizzard's map pin on it, with its arrow on screen, instead of opening the world map there. Opening the map from an addon left the map's own markers blocked in combat (an error blamed on Vendor Recipes).
+- Fix: an error from the event vendor check when the game hides calendar details or another addon changes the calendar's month.
+
 ## 1.4.5
 
 - Fix: Pexmit's position, and small position corrections for four other vendors (QuestieDB 1.1.16).

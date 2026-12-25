@@ -897,3 +897,54 @@ local vest, grips = stip:find("Honest Vest", 1, true), stip:find("Mislabelled Gr
 check(vest and grips and vest < grips, "tooltip: still listed, grouped with Blacksmithing (after Leatherworking)")
 check(ns.profession[275598] == 4 and ns.profession[275586] == 1,
   "profession (real data): Goregasher Grips are Blacksmithing, Bileblister Claws Leatherworking")
+
+-- Clicking a vendor line sets Blizzard's map pin; it never drives the world map (that left the map's own
+-- markers blocked in combat, blamed on Vendor Recipes)
+local mapCalls, waypoint, tracked = 0, nil, nil
+WorldMapFrame = { IsShown = function() return false end, SetMapID = function() mapCalls = mapCalls + 1 end }
+ToggleWorldMap = function() mapCalls = mapCalls + 1 end
+UiMapPoint = { CreateFromCoordinates = function(m, x, y) return { uiMapID = m, x = x, y = y } end }
+C_Map.CanSetUserWaypointOnMap = function() return true end
+C_Map.SetUserWaypoint = function(p) waypoint = p end
+C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) tracked = on end }
+local vendorLine
+for _, l in ipairs(VendorRecipesPopup.lines or {}) do if l.spawn and l._shown then vendorLine = l; break end end
+check(vendorLine ~= nil, "map pin: the popup has a vendor line")
+if vendorLine then
+  M.printed = {}
+  vendorLine:Click()
+  check(mapCalls == 0, "map pin: the world map isn't opened or moved by the click")
+  check(waypoint and waypoint.uiMapID == vendorLine.spawn[1] and waypoint.x == vendorLine.spawn[2] and tracked == true,
+    "map pin: Blizzard's pin set on the vendor, with its arrow")
+  check(M.has(M.printed, "map pin set on .*%(%d+%.%d, %d+%.%d%)"), "map pin: says where (" .. tostring(M.printed[1]) .. ")")
+  C_Map.CanSetUserWaypointOnMap = function() return false end
+  waypoint, M.printed = nil, {}
+  vendorLine:Click()
+  check(waypoint == nil and M.has(M.printed, "can't hold a pin there"), "map pin: a map without pins gets the place in chat")
+end
+
+-- Event vendors' calendar: secret values and another addon's month change don't error, and aren't read
+local reads, shownMonth, secretEvents = 0, 11, false
+C_Calendar = {
+  GetMonthInfo = function() return { month = shownMonth, year = 2026 } end,
+  GetNumDayEvents = function() return 1 end,
+  GetDayEvent = function()
+    reads = reads + 1
+    if secretEvents then return { title = M.S("Feast of Winter Veil"), calendarType = M.S("HOLIDAY") } end
+    return { title = "Feast of Winter Veil", calendarType = "HOLIDAY" }
+  end,
+}
+local ok, err = pcall(M.fire, "CALENDAR_UPDATE_EVENT_LIST")
+check(ok and reads == 1, "calendar: read while it shows this month (" .. tostring(err) .. ")")
+secretEvents = true
+-- the mock's secrets can't error on == against text (Lua 5.1 calls __eq only between two tables), so watch
+-- that the code asks issecretvalue about the event's values before using them
+local realIsSecret, askedType = issecretvalue, false
+issecretvalue = function(v) if realIsSecret(v) then askedType = true end return realIsSecret(v) end
+ok, err = pcall(M.fire, "CALENDAR_UPDATE_EVENT_LIST")
+issecretvalue = realIsSecret
+check(ok and askedType, "calendar: secret event values are checked before use, no error (" .. tostring(err) .. ")")
+secretEvents, shownMonth, reads = false, 1, 0
+ok, err = pcall(M.fire, "CALENDAR_UPDATE_EVENT_LIST")
+check(ok and reads == 0, "calendar: not read while another addon shows another month")
+C_Calendar = nil

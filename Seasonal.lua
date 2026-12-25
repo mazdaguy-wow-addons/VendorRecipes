@@ -46,9 +46,21 @@ local calendarHolidays -- [title] = true for today's calendar holidays, once the
 local function readCalendar()
   if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent) then return end
   local now = C_DateAndTime.GetCurrentCalendarTime()
+  local secret = issecretvalue or function() return false end
+  -- Month 0 is the month the calendar shows, which another addon may have changed (RareScanner does):
+  -- read only while it shows this month, else keep what was read before.
+  if C_Calendar.GetMonthInfo then
+    local shown = C_Calendar.GetMonthInfo(0)
+    if not shown or secret(shown.month) or secret(shown.year)
+      or shown.month ~= now.month or shown.year ~= now.year then return end
+  end
   local holidays = {}
-  for i = 1, C_Calendar.GetNumDayEvents(0, now.monthDay) do
+  local count = C_Calendar.GetNumDayEvents(0, now.monthDay)
+  if secret(count) then return end
+  for i = 1, count do
     local event = C_Calendar.GetDayEvent(0, now.monthDay, i)
+    -- the game can hide calendar values from addons ("secret"): then keep what was read before
+    if event and (secret(event.title) or secret(event.calendarType)) then return end
     if event and event.title and (event.calendarType == "HOLIDAY" or event.calendarType == nil) then
       holidays[event.title] = true
     end

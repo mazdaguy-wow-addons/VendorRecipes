@@ -318,7 +318,7 @@ local function lineOnEnter(self)
       GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
       GameTooltip:AddLine(vendorName(self.npcID), 1, 0.82, 0)
       GameTooltip:AddLine(zoneName(self.mapID), 1, 1, 1)
-      GameTooltip:AddLine("Click to show on the world map. Drag to move this alert.", 0.8, 0.8, 0.8)
+      GameTooltip:AddLine("Click to set a map pin on this vendor. Drag to move this alert.", 0.8, 0.8, 0.8)
       GameTooltip:Show()
     end
     return
@@ -331,9 +331,23 @@ end
 local function lineOnClick(self)
   if self.itemID then
     if IsModifiedClick("CHATLINK") then ChatEdit_InsertLink(recipeLink(self.itemID)) end
-  elseif self.mapID then
-    if not WorldMapFrame:IsShown() then ToggleWorldMap() end
-    WorldMapFrame:SetMapID(self.mapID)
+  elseif self.spawn then
+    -- Blizzard's map pin and its arrow, not opening the map: Blizzard's map code run from an addon's click
+    -- leaves its map markers marked as that addon's until /reload, and in combat the game then blocks them
+    -- (ADDON_ACTION_BLOCKED SetPropagateMouseClicks, blamed on Vendor Recipes)
+    local mapID, x, y = self.spawn[1], self.spawn[2], self.spawn[3]
+    local where = ("%s, %s (%.1f, %.1f)"):format(vendorName(self.npcID), zoneName(mapID), x * 100, y * 100)
+    local ok = C_Map.SetUserWaypoint and UiMapPoint
+      and (not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(mapID))
+      and pcall(function()
+        C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, x, y))
+        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+      end)
+    if ok then
+      print(("map pin set on %s."):format(where))
+    else
+      print(("%s (the map can't hold a pin there)."):format(where))
+    end
   end
 end
 
@@ -357,7 +371,7 @@ local function getLine(i)
     line:SetScript("OnDragStop", stopDrag)
     popup.lines[i] = line
   end
-  line.itemID, line.npcID, line.mapID = nil, nil, nil
+  line.itemID, line.npcID, line.mapID, line.spawn = nil, nil, nil, nil
   line.left:SetTextColor(1, 1, 1)
   line.right:SetTextColor(0.7, 0.7, 0.7)
   line:Show()
@@ -422,7 +436,7 @@ local function fillPage(v, page)
   end
   local line = addLine(("%s|cffffd100%s|r  |cffbbbbbb%s|r"):format(icon, vendorName(v.npcID), zoneName(v.spawn[1])),
     ("%.0f, %.0f  ~%d yd"):format(v.spawn[2] * 100, v.spawn[3] * 100, v.distance))
-  line.npcID, line.mapID = v.npcID, v.spawn[1]
+  line.npcID, line.mapID, line.spawn = v.npcID, v.spawn[1], v.spawn
   for i = (page - 1) * RECIPES_PER_PAGE + 1, math.min(page * RECIPES_PER_PAGE, #v.missing) do
     local r = v.missing[i]
     local _, _, quality = GetItemInfo(r.itemID)
