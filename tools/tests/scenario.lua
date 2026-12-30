@@ -993,3 +993,41 @@ secretEvents, shownMonth, reads = false, 1, 0
 ok, err = pcall(M.fire, "CALENDAR_UPDATE_EVENT_LIST")
 check(ok and reads == 0, "calendar: not read while another addon shows another month")
 C_Calendar = nil
+
+-- Merchant window tint: green when known, yellow when an alt still needs it, nothing otherwise; in
+-- Blizzard's window and in DaylightUI's
+local function rgb(c) return c and ("%g,%g,%g"):format(c[1], c[2], c[3]) or "none" end
+local GREEN, YELLOW = "0.2,1,0.2", "1,0.82,0"
+M.items[9901] = { name = "Pattern: Tint Known", sub = 1, loaded = true }
+M.items[9902] = { name = "Pattern: Tint Alt", sub = 1, loaded = true }
+M.items[9903] = { name = "Pattern: Tint New", sub = 1, loaded = true }
+M.items[9904] = { name = "Tint Thread", loaded = true }
+M.items[9905] = { name = "Pattern: Tint Late", sub = 1, loaded = false }
+M.known[9901], M.known[9902], M.known[9905] = true, true, true
+local realAltsNeeding = Ch.AltsNeeding
+Ch.AltsNeeding = function(itemID) return itemID == 9902 and { "Alty" } or {} end
+
+M.merchant = { 9901, 9902, 9903, 9904 }
+MerchantFrame_UpdateMerchantInfo()
+check(rgb(M.tint.button1) == GREEN and rgb(M.tint.button2) == YELLOW, "merchant tint: known green, alt's yellow")
+check(not M.tint.button3 and not M.tint.button4, "merchant tint: an unknown recipe and a thread stay as they are")
+M.merchant = {}
+
+local D = M.daylight
+local known, alt, new, thread = D.tile(9901), D.tile(9902), D.tile(9903), D.tile(9904)
+for _, t in ipairs(D.tiles) do D.fill(t) end
+check(rgb(known.icon.color) == GREEN and rgb(known.name.color) == GREEN, "DaylightUI: a known recipe's icon and name are green")
+check(rgb(alt.icon.color) == YELLOW and rgb(alt.name.color) == YELLOW, "DaylightUI: yellow when an alt needs it")
+check(not new.icon.color and not thread.icon.color, "DaylightUI: an unknown recipe and a thread stay as they are")
+known.id = 9904; D.fill(known)
+check(not known.icon.color, "DaylightUI: a tile reused for another item isn't green")
+local sold, sample, other, blank = D.tile(9901, "buyback"), D.tile(9901), D.tile(9901), D.tile(nil)
+D.fill(sold); D.fill(sample, true); D.fill(other, false, "bagslot"); D.fill(blank)
+check(not sold.icon.color and not sample.icon.color and not other.icon.color and not blank.icon.color,
+  "DaylightUI: buy back, samples, other frames and items without an ID are left alone")
+local late = D.tile(9905)
+D.fill(late)
+check(not late.icon.color, "DaylightUI: a recipe still loading waits")
+M.loadAll()
+check(rgb(late.icon.color) == GREEN, "DaylightUI: green once it has loaded")
+Ch.AltsNeeding = realAltsNeeding

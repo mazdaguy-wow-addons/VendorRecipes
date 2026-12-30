@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.7.0
+
+- **DaylightUI support**: in DaylightUI's vendor window, the icon and name of recipes you already know now turn green, or yellow when one of your alts still needs them, as in Blizzard's merchant window.
+
 ## 1.6.1
 
 - Fix: Pexmit's position in Mount Hyjal, and tiny position corrections for three other vendors (QuestieDB 1.1.19).

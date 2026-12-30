@@ -244,3 +244,40 @@ function M.popupTexts()
   return out
 end
 function M.has(list, pat) for _, t in ipairs(list) do if t:find(pat) then return true end end return false end
+
+-- Blizzard's merchant window, 4 buttons: M.tint[button] = { r, g, b }
+M.tint = {}
+MERCHANT_ITEMS_PER_PAGE = 4
+MerchantFrame = CreateFrame("Frame")
+MerchantFrame.selectedTab, MerchantFrame.page = 1, 1
+for i = 1, 4 do
+  _G["MerchantItem" .. i] = CreateFrame("Frame")
+  _G["MerchantItem" .. i .. "ItemButton"] = "button" .. i
+end
+function SetItemButtonTextureVertexColor(button, r, g, b) M.tint[button] = { r, g, b } end
+function SetItemButtonNameFrameVertexColor() end
+function MerchantFrame_UpdateMerchantInfo() M.tint = {} end
+MerchantFrame_Update = function() MerchantFrame_UpdateMerchantInfo() end
+
+-- DaylightUI's plugin API, as far as its vendor window's tiles go (its API.md, "shoptile")
+local function region(setter) return { [setter] = function(self, r, g, b) self.color = { r, g, b } end } end
+M.daylight = { tiles = {}, handlers = {} }
+DaylightUI = { API = { major = 1, minor = 33,
+  On = function(event, fn) M.daylight.handlers[event] = fn end,
+  ShopItem = function(t) return t.tab, t.index, t.id, t.id and ("item:" .. t.id) end,
+  GetPart = function(t, part) return t[part] end,
+  Frames = function()
+    local i = 0
+    return function() i = i + 1; return M.daylight.tiles[i] end
+  end,
+} }
+function M.daylight.tile(id, tab)
+  local t = { id = id, tab = tab or "buy", icon = region("SetVertexColor"), name = region("SetTextColor") }
+  M.daylight.tiles[#M.daylight.tiles + 1] = t
+  return t
+end
+-- a fill: DaylightUI paints the tile its own way, then reports it
+function M.daylight.fill(t, isPreview, kind)
+  t.icon.color, t.name.color = nil, nil
+  M.daylight.handlers.FrameStyled(kind or "shoptile", t, "buy:1", isPreview or false)
+end

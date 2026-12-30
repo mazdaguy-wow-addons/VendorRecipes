@@ -8,7 +8,7 @@
 ## X-Website: https://github.com/mazdaguy-wow-addons/VendorRecipes
 ## X-Curse-Project-ID: 1859018
 ## SavedVariables: VendorRecipesDB
-## OptionalDeps: Syndicator, TomTom
+## OptionalDeps: Syndicator, TomTom, DaylightUI
 
 libs\LibStub.lua
 libs\CallbackHandler-1.0.lua

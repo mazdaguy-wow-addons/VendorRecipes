@@ -11,7 +11,7 @@ When you come near a vendor selling a recipe for one of your professions that yo
 - **Specializations**: recipes that need one are tagged, e.g. **[Tribal]** on Pattern: Devilsaur Gauntlets. Once a character has chosen a specialization, recipes for the others are left out (a setting shows them anyway). Characters that haven't chosen yet see them all.
 - **Skill range** (optional): leave out recipes far above your skill, e.g. with Tailoring 75 only alert for recipes needing up to 90 (the range is yours to set). Each alt goes by its own skill, and recipes come into range as you skill up.
 - **Limited supply**: recipes a vendor only stocks one at a time are tagged **[Limited]**. When one is sold out, it's still listed: come back later.
-- **Merchant window tinting**: recipes you already know turn green, and yellow when one of your alts still needs them.
+- **Merchant window tinting**: recipes you already know turn green, and yellow when one of your alts still needs them. Works in DaylightUI's vendor window too.
 - **Learns as you play**: vendors and recipes missing from its database are picked up from merchant windows. A listed recipe that is never on sale (except limited-supply ones) stops being alerted after a few visits.
 - **Seasonal vendors** (Winter Veil, Lunar Festival) are skipped outside their event.
 - **Target button and raid marks**: a button on the popup targets the vendor, and marks the vendors around you with raid icons. A key binding (*Options → Key Bindings → AddOns → Vendor Recipes*) marks the vendor under your mouse.

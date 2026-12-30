@@ -230,6 +230,18 @@ end
 -- usable/unusable colors for the page, so ours wins until the next redraw.
 local pendingMerchantItems = {}
 
+---@return number? r, number? g, number? b The tint for a recipe on sale, or nil when it gets none
+---@return boolean? loading The game hasn't loaded the item yet: ask again when it has
+local function merchantTint(itemID)
+  local _, _, _, _, _, classID = GetItemInfoInstant(itemID)
+  if classID ~= C.ITEM_CLASS_RECIPE then return end
+  local status = getRecipeStatus(itemID)
+  if status == STATUS_LOADING then return nil, nil, nil, true end
+  if status ~= STATUS_KNOWN then return end
+  if ns.Characters and #ns.Characters.AltsNeeding(itemID) > 0 then return 1, 0.82, 0 end
+  return 0.2, 1, 0.2
+end
+
 local function refreshMerchant(itemID)
   pendingMerchantItems[itemID] = nil
   if MerchantFrame:IsShown() and MerchantFrame_Update then MerchantFrame_Update() end
@@ -243,18 +255,15 @@ local function tintMerchantItems()
     local index = (MerchantFrame.page - 1) * perPage + i
     local link = merchantButton and merchantButton:IsShown() and C.Safe(GetMerchantItemLink, index)
     if link then
-      local itemID, _, _, _, _, classID = GetItemInfoInstant(link)
-      if classID == C.ITEM_CLASS_RECIPE then
-        local status = getRecipeStatus(itemID)
-        if status == STATUS_KNOWN then
-          local r, g, b = 0.2, 1, 0.2
-          if ns.Characters and #ns.Characters.AltsNeeding(itemID) > 0 then r, g, b = 1, 0.82, 0 end
-          SetItemButtonTextureVertexColor(_G["MerchantItem" .. i .. "ItemButton"], r, g, b)
-          SetItemButtonNameFrameVertexColor(merchantButton, r, g, b)
-        elseif status == STATUS_LOADING and not pendingMerchantItems[itemID] then
-          pendingMerchantItems[itemID] = true
-          Item:CreateFromItemID(itemID):ContinueOnItemLoad(function() refreshMerchant(itemID) end)
-        end
+      local itemID = GetItemInfoInstant(link)
+      local r, g, b, loading
+      if itemID then r, g, b, loading = merchantTint(itemID) end
+      if r then
+        SetItemButtonTextureVertexColor(_G["MerchantItem" .. i .. "ItemButton"], r, g, b)
+        SetItemButtonNameFrameVertexColor(merchantButton, r, g, b)
+      elseif loading and not pendingMerchantItems[itemID] then
+        pendingMerchantItems[itemID] = true
+        Item:CreateFromItemID(itemID):ContinueOnItemLoad(function() refreshMerchant(itemID) end)
       end
     end
   end
@@ -262,6 +271,38 @@ end
 
 if MerchantFrame_UpdateMerchantInfo then
   hooksecurefunc("MerchantFrame_UpdateMerchantInfo", tintMerchantItems)
+end
+
+-- DaylightUI draws its own vendor window and keeps Blizzard's out of sight. Its API (shop tiles
+-- since 1.2) hands out each tile right after painting it, which also clears the tint of a tile
+-- reused for another item. The TOC's OptionalDeps loads DaylightUI first.
+local daylight = type(DaylightUI) == "table" and DaylightUI.API
+if type(daylight) == "table" and daylight.major == 1 and (daylight.minor or 0) >= 2 then
+  local pendingTiles = {}
+
+  local function tintTile(tile)
+    local tab, _, itemID = daylight.ShopItem(tile)
+    if tab ~= "buy" or not itemID then return end
+    local r, g, b, loading = merchantTint(itemID)
+    if r then
+      local icon, name = daylight.GetPart(tile, "icon"), daylight.GetPart(tile, "name")
+      if icon then icon:SetVertexColor(r, g, b) end
+      if name then name:SetTextColor(r, g, b) end
+    end
+    return loading and itemID
+  end
+
+  daylight.On("FrameStyled", function(kind, tile, _, isPreview)
+    if kind ~= "shoptile" or isPreview then return end
+    local itemID = tintTile(tile)
+    if itemID and not pendingTiles[itemID] then
+      pendingTiles[itemID] = true
+      Item:CreateFromItemID(itemID):ContinueOnItemLoad(function()
+        pendingTiles[itemID] = nil
+        for shown in daylight.Frames("shoptile") do tintTile(shown) end
+      end)
+    end
+  end, "Vendor Recipes")
 end
 
 local events = CreateFrame("Frame")
