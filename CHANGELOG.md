@@ -1,5 +1,9 @@
 # Vendor Recipes
 
+## 1.7.1
+
+- Fix: Small position corrections for seven vendors (QuestieDB 1.1.20).
+
 ## 1.7.0
 
 - **DaylightUI support**: in DaylightUI's vendor window, the icon and name of recipes you already know now turn green, or yellow when one of your alts still needs them, as in Blizzard's merchant window.
